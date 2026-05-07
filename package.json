@@ -1,0 +1,8 @@
+{
+  "name": "revamp-studio",
+  "version": "1.0.0",
+  "description": "ReVamp Studio website",
+  "dependencies": {
+    "stripe": "^14.0.0"
+  }
+}

@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReVamp Studio – Premium Web Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0151A;
+    --red-dark: #8B0D10;
+    --red-glow: rgba(192,21,26,0.25);
+    --black: #0A0A0A;
+    --near-black: #111111;
+    --dark: #1A1A1A;
+    --mid: #2A2A2A;
+    --white: #F5F3F0;
+    --white-dim: rgba(245,243,240,0.7);
+    --white-faint: rgba(245,243,240,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--red); }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 4rem;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--white-faint);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: var(--white);
+  }
+  .logo .v { color: var(--red); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2.5rem;
+  }
+  nav ul a {
+    color: var(--white-dim);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--white); }
+
+  .nav-cta {
+    background: var(--red);
+    color: var(--white) !important;
+    padding: 0.5rem 1.3rem;
+    border-radius: 2px;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--red-dark) !important; color: var(--white) !important; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--white-faint);
+  }
+  .hero-grid-line:nth-child(1) { left: 20%; }
+  .hero-grid-line:nth-child(2) { left: 40%; }
+  .hero-grid-line:nth-child(3) { left: 60%; }
+  .hero-grid-line:nth-child(4) { left: 80%; }
+
+  .hero-accent {
+    position: absolute;
+    right: -120px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--red-glow) 0%, transparent 70%);
+    pointer-events: none;
+    animation: pulse 6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; transform: translateY(-50%) scale(1); }
+    50% { opacity: 1; transform: translateY(-50%) scale(1.08); }
+  }
+
+  .hero-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 8vw, 7.5rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    max-width: 780px;
+    margin-bottom: 2rem;
+    animation: fadeUp 1s ease forwards;
+    opacity: 0;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--red);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--white-dim);
+    max-width: 420px;
+    line-height: 1.7;
+    margin-bottom: 2.8rem;
+    animation: fadeUp 1s 0.2s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 1.2rem;
+    animation: fadeUp 1s 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--white);
+    padding: 0.9rem 2.2rem;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--red-dark); transform: translateY(-2px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    padding: 0.9rem 2.2rem;
+    border: 1px solid var(--white-faint);
+    border-radius: 2px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--white-dim); transform: translateY(-2px); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    animation: fadeUp 1s 0.6s ease forwards;
+    opacity: 0;
+  }
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--white-dim);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0%, 100% { width: 40px; }
+    50% { width: 20px; }
+  }
+
+  /* ── SECTION SHARED ── */
+  section { position: relative; }
+
+  .section-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 7rem 4rem;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── SLOGAN SECTION ── */
+  #slogan {
+    background: var(--near-black);
+    border-top: 1px solid var(--white-faint);
+    border-bottom: 1px solid var(--white-faint);
+  }
+
+  .slogan-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 6rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .slogan-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    font-weight: 300;
+    line-height: 1.15;
+  }
+  .slogan-text strong {
+    font-weight: 700;
+    color: var(--red);
+    font-style: italic;
+  }
+
+  .slogan-desc {
+    font-size: 0.97rem;
+    color: var(--white-dim);
+    line-height: 1.8;
+    border-left: 2px solid var(--red);
+    padding-left: 1.5rem;
+  }
+
+  /* ── WHY SECTION ── */
+  #why { background: var(--black); }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--white-faint);
+    border: 1px solid var(--white-faint);
+    margin-top: 3.5rem;
+  }
+
+  .why-item {
+    background: var(--near-black);
+    padding: 2.5rem 2rem;
+    transition: background 0.3s;
+  }
+  .why-item:hover { background: var(--dark); }
+
+  .why-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--red);
+    opacity: 0.4;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .why-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .why-body {
+    font-size: 0.88rem;
+    color: var(--white-dim);
+    line-height: 1.7;
+  }
+
+  /* ── PACKAGES ── */
+  #packages {
+    background: var(--near-black);
+    border-top: 1px solid var(--white-faint);
+  }
+
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .pkg {
+    background: var(--dark);
+    border: 1px solid var(--white-faint);
+    border-radius: 4px;
+    padding: 2.8rem 2.2rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.3s, border-color 0.3s;
+    overflow: hidden;
+  }
+  .pkg::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--mid);
+    transition: background 0.3s;
+  }
+  .pkg:hover { transform: translateY(-6px); border-color: rgba(245,243,240,0.2); }
+  .pkg:hover::before { background: var(--red); }
+
+  .pkg.featured {
+    border-color: rgba(192,21,26,0.4);
+    background: var(--mid);
+  }
+  .pkg.featured::before { background: var(--red); }
+
+  .pkg-badge {
+    position: absolute;
+    top: 1.2rem; right: 1.2rem;
+    background: var(--red);
+    color: var(--white);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+  }
+
+  .pkg-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1rem;
+  }
+
+  .pkg-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .pkg-price sup {
+    font-size: 1.5rem;
+    vertical-align: top;
+    margin-top: 0.6rem;
+    display: inline-block;
+  }
+
+  .pkg-subtitle {
+    font-size: 0.8rem;
+    color: var(--white-dim);
+    margin-bottom: 1.8rem;
+    padding-bottom: 1.8rem;
+    border-bottom: 1px solid var(--white-faint);
+  }
+
+  .pkg-features {
+    list-style: none;
+    flex: 1;
+    margin-bottom: 2rem;
+  }
+  .pkg-features li {
+    font-size: 0.87rem;
+    color: var(--white-dim);
+    padding: 0.5rem 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    border-bottom: 1px solid rgba(245,243,240,0.05);
+  }
+  .pkg-features li::before {
+    content: '✦';
+    color: var(--red);
+    font-size: 0.55rem;
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+  }
+
+  /* ── PACKAGE PAYMENT STEPS ── */
+  .pkg-payment {
+    margin-bottom: 1.5rem;
+    padding: 1.2rem;
+    background: rgba(245,243,240,0.04);
+    border: 1px solid var(--white-faint);
+    border-radius: 3px;
+  }
+
+  .pkg-payment-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1rem;
+  }
+
+  .pkg-payment-steps { display: flex; flex-direction: column; gap: 0; }
+
+  .pay-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+
+  .pay-step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--red);
+    color: var(--white);
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .pay-step-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 0.15rem;
+  }
+
+  .pay-step-desc {
+    font-size: 0.75rem;
+    color: var(--white-dim);
+    line-height: 1.4;
+  }
+
+  .pay-step-line {
+    width: 1px;
+    height: 16px;
+    background: var(--red);
+    opacity: 0.4;
+    margin-left: 10px;
+  }
+
+  /* ── STEP UI ── */
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+  .step-badge {
+    background: var(--red);
+    color: var(--white);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+    border-radius: 2px;
+  }
+  .step-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .deposit-summary {
+    background: var(--near-black);
+    border: 1px solid var(--white-faint);
+    border-left: 3px solid var(--red);
+    border-radius: 3px;
+    padding: 1rem 1.2rem;
+    font-size: 0.88rem;
+    color: var(--white-dim);
+    margin-bottom: 1.2rem;
+    line-height: 1.6;
+  }
+
+  #stripe-card-element {
+    background: var(--near-black);
+    border: 1px solid var(--white-faint);
+    border-radius: 2px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  #stripe-card-element.StripeElement--focus { border-color: var(--red); }
+
+  .error-msg {
+    color: #ff6b6b;
+    font-size: 0.82rem;
+    margin-bottom: 0.8rem;
+    min-height: 1.2rem;
+  }
+
+  .btn-back {
+    background: transparent;
+    border: none;
+    color: var(--white-dim);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    margin-top: 0.8rem;
+    display: block;
+    padding: 0;
+    transition: color 0.2s;
+  }
+  .btn-back:hover { color: var(--white); }
+
+  .success-block {
+    text-align: center;
+    padding: 3rem 2rem;
+    border: 1px solid rgba(192,21,26,0.3);
+    border-radius: 4px;
+    background: rgba(192,21,26,0.06);
+  }
+  .success-icon {
+    font-size: 2.5rem;
+    color: var(--red);
+    margin-bottom: 1rem;
+  }
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  .success-desc {
+    font-size: 0.9rem;
+    color: var(--white-dim);
+    line-height: 1.7;
+    max-width: 340px;
+    margin: 0 auto 1.2rem;
+  }
+  .success-ref {
+    font-size: 0.75rem;
+    color: var(--white-dim);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── APPLY SECTION ── */
+  #apply {
+    background: var(--black);
+    border-top: 1px solid var(--white-faint);
+  }
+
+  .apply-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+
+  .apply-left p {
+    font-size: 0.95rem;
+    color: var(--white-dim);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+
+  .contact-block {
+    margin-top: 2rem;
+    padding: 2rem;
+    border: 1px solid var(--white-faint);
+    border-radius: 4px;
+    background: var(--near-black);
+  }
+
+  .contact-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 1.2rem;
+  }
+
+  .contact-item {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+  .contact-icon {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--white-faint);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  /* ── FORM ── */
+  .apply-form { display: flex; flex-direction: column; gap: 1rem; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field label {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    background: var(--near-black);
+    border: 1px solid var(--white-faint);
+    border-radius: 2px;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.75rem 1rem;
+    transition: border-color 0.2s;
+    outline: none;
+    width: 100%;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus { border-color: var(--red); }
+
+  .field select option { background: var(--dark); }
+  .field textarea { resize: vertical; min-height: 100px; }
+
+  .form-submit {
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    border-radius: 2px;
+    padding: 1rem 2rem;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    margin-top: 0.5rem;
+  }
+  .form-submit:hover { background: var(--red-dark); transform: translateY(-2px); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--near-black);
+    border-top: 1px solid var(--white-faint);
+    padding: 2.5rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .footer-logo .v { color: var(--red); }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    color: var(--white-dim);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a {
+    font-size: 0.75rem;
+    color: var(--white-dim);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--white); }
+
+  /* ── DIVIDER ── */
+  .red-divider {
+    width: 48px;
+    height: 2px;
+    background: var(--red);
+    margin-bottom: 2rem;
+  }
+
+  /* ── SUCCESS MSG ── */
+  .success-msg {
+    display: none;
+    background: rgba(192,21,26,0.15);
+    border: 1px solid var(--red);
+    border-radius: 4px;
+    padding: 1.2rem 1.5rem;
+    font-size: 0.9rem;
+    color: var(--white);
+    margin-top: 1rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 2rem; }
+    nav ul { display: none; }
+    .section-inner { padding: 5rem 2rem; }
+    #hero { padding: 0 2rem; }
+    .hero-scroll { left: 2rem; }
+    .slogan-wrap { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 2rem; }
+    .why-grid { grid-template-columns: 1fr; }
+    .packages-grid { grid-template-columns: 1fr; }
+    .apply-wrap { grid-template-columns: 1fr; gap: 3rem; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">Re<span class="v">V</span>amp Studio</a>
+  <ul>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#packages">Packages</a></li>
+    <li><a href="#apply">Contact</a></li>
+    <li><a href="#apply" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-line"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-accent"></div>
+
+  <div class="hero-tag">Premium Web Studio Studio</div>
+  <h1>Your digital<br>presence, <em>perfected.</em></h1>
+  <p class="hero-sub">We build websites that command attention, convert visitors, and leave a lasting impression — crafted for businesses that refuse to blend in.</p>
+  <div class="hero-btns">
+    <a href="#packages" class="btn-primary">View Packages</a>
+    <a href="#apply" class="btn-outline">Start a Project</a>
+  </div>
+
+  <div class="hero-scroll">
+    <span class="scroll-line"></span>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- SLOGAN -->
+<section id="slogan">
+  <div class="slogan-wrap">
+    <div class="slogan-text">
+      Don't just update —<br><strong>ReVamp</strong> everything.
+    </div>
+    <p class="slogan-desc">
+      Your website is the first handshake with every potential client. We don't patch over the old — we rebuild from the ground up with intention, strategy, and design that actually works. It's time to stop settling for ordinary.
+    </p>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="section-inner">
+    <div class="section-label">Why ReVamp</div>
+    <h2>Built different,<br>by design.</h2>
+    <div class="red-divider"></div>
+    <div class="why-grid">
+      <div class="why-item">
+        <div class="why-num">01</div>
+        <div class="why-title">Custom-Built</div>
+        <p class="why-body">No templates. No shortcuts. Every site is designed from scratch to reflect your brand's unique identity and goals.</p>
+      </div>
+      <div class="why-item">
+        <div class="why-num">02</div>
+        <div class="why-title">Fast Delivery</div>
+        <p class="why-body">We move quickly without cutting corners. Your site goes live on schedule — polished and ready to perform from day one.</p>
+      </div>
+      <div class="why-item">
+        <div class="why-num">03</div>
+        <div class="why-title">Mobile-First</div>
+        <p class="why-body">Over 60% of web traffic is mobile. We design for the device in every pocket before anything else.</p>
+      </div>
+      <div class="why-item">
+        <div class="why-num">04</div>
+        <div class="why-title">SEO Ready</div>
+        <p class="why-body">Every site we build is structured for search engines — clean code, fast load times, and metadata that helps you get found.</p>
+      </div>
+      <div class="why-item">
+        <div class="why-num">05</div>
+        <div class="why-title">Revision Rounds</div>
+        <p class="why-body">We include multiple rounds of revisions so your site looks exactly how you envisioned it — no extra charges, no pushback.</p>
+      </div>
+      <div class="why-item">
+        <div class="why-num">06</div>
+        <div class="why-title">Clear Pricing</div>
+        <p class="why-body">Three straightforward packages. No hidden fees, no surprise invoices — just honest pricing for exceptional work.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section id="packages">
+  <div class="section-inner">
+    <div class="section-label">Pricing</div>
+    <h2>Choose your<br>package.</h2>
+    <div class="red-divider"></div>
+    <div class="packages-grid">
+
+      <!-- STARTER -->
+      <div class="pkg">
+        <div class="pkg-name">Starter</div>
+        <div class="pkg-price"><sup>$</sup>300</div>
+        <div class="pkg-subtitle">Split payment · Single-page site</div>
+        <ul class="pkg-features">
+          <li>Single-page professional website</li>
+          <li>Domain provided by client (we handle setup)</li>
+          <li>Mobile-responsive layout</li>
+          <li>Contact section included</li>
+          <li>Basic SEO setup</li>
+          <li>Fast-loading, clean code</li>
+          <li>Delivered within 5–7 business days</li>
+        </ul>
+        <a href="#apply" class="btn-outline" style="text-align:center;">Get Started</a>
+      </div>
+
+      <!-- MOBILE PRO -->
+      <div class="pkg featured">
+        <div class="pkg-badge">Most Popular</div>
+        <div class="pkg-name">Mobile Pro</div>
+        <div class="pkg-price"><sup>$</sup>450</div>
+        <div class="pkg-subtitle">Split payment · Mobile-first build</div>
+        <ul class="pkg-features">
+          <li>Designed for mobile users as top priority</li>
+          <li>Thumb-friendly navigation & layout</li>
+          <li>Click-to-call & click-to-email buttons</li>
+          <li>Lightning-fast mobile load speeds</li>
+          <li>Touch-optimized interactions</li>
+          <li>Google Maps integration (optional)</li>
+          <li>Social media link integration</li>
+          <li>Delivered within 7–10 business days</li>
+        </ul>
+        <a href="#apply" class="btn-primary" style="text-align:center;">Get Started</a>
+      </div>
+
+      <!-- PREMIUM -->
+      <div class="pkg">
+        <div class="pkg-name">Premium</div>
+        <div class="pkg-price"><sup>$</sup>600</div>
+        <div class="pkg-subtitle">Split payment · Multi-page powerhouse</div>
+        <ul class="pkg-features">
+          <li>Up to 5 custom pages</li>
+          <li>Full mobile & desktop optimization</li>
+          <li>Advanced animations & interactions</li>
+          <li>Blog or portfolio section available</li>
+          <li>Full on-page SEO optimization</li>
+          <li>Contact form with email integration</li>
+          <li>Google Analytics setup</li>
+          <li>Speed & performance optimization</li>
+          <li>Delivered within 10–14 business days</li>
+        </ul>
+        <a href="#apply" class="btn-outline" style="text-align:center;">Get Started</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- APPLY / CONTACT -->
+<section id="apply">
+  <div class="section-inner">
+    <div class="section-label">Get In Touch</div>
+    <h2>Let's build<br>something great.</h2>
+    <div class="red-divider"></div>
+
+    <div class="apply-wrap">
+
+      <!-- LEFT -->
+      <div class="apply-left">
+        <p>Fill out the form and we'll get back to you within 24 hours. Tell us about your project, your goals, and the package you're interested in. There's no obligation — just a conversation.</p>
+
+        <div class="contact-block">
+          <div class="contact-title">How It Works</div>
+          <div class="pay-step" style="margin-bottom:0.9rem;">
+            <div class="pay-step-num">1</div>
+            <div>
+              <div class="pay-step-label">Submit Your Application</div>
+              <div class="pay-step-desc">Fill out the form and tell us about your project. We'll follow up within 24 hours.</div>
+            </div>
+          </div>
+          <div class="pay-step-line"></div>
+          <div class="pay-step" style="margin-bottom:0.9rem;margin-top:0.9rem;">
+            <div class="pay-step-num">2</div>
+            <div>
+              <div class="pay-step-label">Pay 50% to Start</div>
+              <div class="pay-step-desc">A 50% deposit locks in your spot and officially kicks off the project.</div>
+            </div>
+          </div>
+          <div class="pay-step-line"></div>
+          <div class="pay-step" style="margin-bottom:0.9rem;margin-top:0.9rem;">
+            <div class="pay-step-num">3</div>
+            <div>
+              <div class="pay-step-label">Consultation & Build</div>
+              <div class="pay-step-desc">We meet, discuss your vision in detail, then get to work building your site.</div>
+            </div>
+          </div>
+          <div class="pay-step-line"></div>
+          <div class="pay-step" style="margin-top:0.9rem;">
+            <div class="pay-step-num">4</div>
+            <div>
+              <div class="pay-step-label">Pay 50% & Receive Your Site</div>
+              <div class="pay-step-desc">Final payment is due upon delivery — then your site is yours, live and ready.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-block" style="margin-top:1rem;">
+          <div class="contact-title">Contact Information</div>
+          <div class="contact-item">
+            <div class="contact-icon">✉</div>
+            <div>
+              <div style="font-size:0.78rem;color:var(--white-dim);margin-bottom:0.2rem;">Email</div>
+              <div style="font-size:0.93rem;">hello@revampstudio.co</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">✆</div>
+            <div>
+              <div style="font-size:0.78rem;color:var(--white-dim);margin-bottom:0.2rem;">Phone</div>
+              <div style="font-size:0.93rem;">(208) 555-0194</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">◷</div>
+            <div>
+              <div style="font-size:0.78rem;color:var(--white-dim);margin-bottom:0.2rem;">Response Time</div>
+              <div style="font-size:0.93rem;">Within 24 hours</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div>
+
+        <!-- STEP 1: APPLICATION -->
+        <div id="step-application">
+          <div class="step-header">
+            <div class="step-badge">Step 1</div>
+            <div class="step-title">Your Information</div>
+          </div>
+          <div class="apply-form">
+            <div class="form-row">
+              <div class="field">
+                <label>First Name</label>
+                <input id="f-first" type="text" placeholder="Jane">
+              </div>
+              <div class="field">
+                <label>Last Name</label>
+                <input id="f-last" type="text" placeholder="Smith">
+              </div>
+            </div>
+            <div class="field">
+              <label>Email Address</label>
+              <input id="f-email" type="email" placeholder="jane@yourbusiness.com">
+            </div>
+            <div class="field">
+              <label>Phone Number</label>
+              <input id="f-phone" type="tel" placeholder="(555) 000-0000">
+            </div>
+            <div class="field">
+              <label>Business Name</label>
+              <input id="f-business" type="text" placeholder="Your Business LLC">
+            </div>
+            <div class="field">
+              <label>Package</label>
+              <select id="f-package">
+                <option value="" disabled selected>Select a package...</option>
+                <option value="starter">Starter – $300 (50% deposit: $150)</option>
+                <option value="mobile">Mobile Pro – $450 (50% deposit: $225)</option>
+                <option value="premium">Premium – $600 (50% deposit: $300)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tell us about your project</label>
+              <textarea id="f-project" placeholder="Describe your business, what you need, and any ideas you have for your website..."></textarea>
+            </div>
+            <div class="error-msg" id="formError"></div>
+            <button class="form-submit" onclick="proceedToPayment()">Continue to Payment →</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: PAYMENT -->
+        <div id="step-payment" style="display:none;">
+          <div class="step-header">
+            <div class="step-badge">Step 2</div>
+            <div class="step-title">50% Deposit</div>
+          </div>
+          <div class="deposit-summary" id="depositSummary"></div>
+          <div id="stripe-card-element"></div>
+          <div class="error-msg" id="cardError"></div>
+          <button class="form-submit" id="payBtn" onclick="submitPayment()">Pay Deposit & Submit →</button>
+          <button class="btn-back" onclick="goBack()">← Back to application</button>
+        </div>
+
+        <!-- STEP 3: SUCCESS -->
+        <div id="step-success" style="display:none;">
+          <div class="success-block">
+            <div class="success-icon">✦</div>
+            <div class="success-title">You're booked in!</div>
+            <p class="success-desc">Your deposit has been received and your application submitted. We'll be in touch within 24 hours to schedule your consultation.</p>
+            <div class="success-ref" id="successRef"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Re<span class="v">V</span>amp Studio</div>
+  <div class="footer-copy">© 2026 ReVamp Studio. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#why">About</a>
+    <a href="#packages">Packages</a>
+    <a href="#apply">Contact</a>
+  </div>
+</footer>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  // ── CONFIG — replace with your real keys when live ──
+  const STRIPE_PUBLISHABLE_KEY = 'pk_live_51TUVzrPJWqWSjm2x0D7dkJNhsG1UqNWj4P2roD7Owm3JBdar8yObqXcaB1w8tjO7BoGWddxyt5SF4pR1WRqsDtTs00PA8UuYV1';
+  const NETLIFY_FUNCTION_URL = '/.netlify/functions/create-payment-intent';
+
+  const PACKAGES = {
+    starter:  { label: 'Starter ($300 total)',    deposit: 150, cents: 15000 },
+    mobile:   { label: 'Mobile Pro ($450 total)', deposit: 225, cents: 22500 },
+    premium:  { label: 'Premium ($600 total)',    deposit: 300, cents: 30000 },
+  };
+
+  let stripe, cardElement, selectedPackage, formData;
+
+  function initStripe() {
+    stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
+    const elements = stripe.elements({
+      appearance: {
+        theme: 'night',
+        variables: {
+          colorPrimary: '#C0151A',
+          colorBackground: '#111111',
+          colorText: '#F5F3F0',
+          colorDanger: '#ff6b6b',
+          fontFamily: 'Barlow, sans-serif',
+          borderRadius: '2px',
+        }
+      }
+    });
+    cardElement = elements.create('card', { hidePostalCode: false });
+    cardElement.mount('#stripe-card-element');
+    cardElement.on('change', e => {
+      document.getElementById('cardError').textContent = e.error ? e.error.message : '';
+    });
+  }
+
+  function proceedToPayment() {
+    const first    = document.getElementById('f-first').value.trim();
+    const last     = document.getElementById('f-last').value.trim();
+    const email    = document.getElementById('f-email').value.trim();
+    const phone    = document.getElementById('f-phone').value.trim();
+    const business = document.getElementById('f-business').value.trim();
+    const pkg      = document.getElementById('f-package').value;
+    const project  = document.getElementById('f-project').value.trim();
+    const errEl    = document.getElementById('formError');
+
+    if (!first || !last || !email || !pkg || !project) {
+      errEl.textContent = 'Please fill in all required fields and select a package.';
+      return;
+    }
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      errEl.textContent = 'Please enter a valid email address.';
+      return;
+    }
+    errEl.textContent = '';
+
+    formData = { first, last, email, phone, business, pkg, project };
+    selectedPackage = PACKAGES[pkg];
+
+    document.getElementById('depositSummary').innerHTML = `
+      <strong style="color:var(--white);">${selectedPackage.label}</strong><br>
+      50% deposit due today: <strong style="color:var(--red);">$${selectedPackage.deposit}</strong><br>
+      <span style="font-size:0.78rem;margin-top:0.3rem;display:block;">Remaining $${selectedPackage.deposit} is due upon site delivery.</span>
+    `;
+
+    document.getElementById('step-application').style.display = 'none';
+    document.getElementById('step-payment').style.display = 'block';
+
+    if (!stripe) initStripe();
+  }
+
+  function goBack() {
+    document.getElementById('step-payment').style.display = 'none';
+    document.getElementById('step-application').style.display = 'block';
+  }
+
+  async function submitPayment() {
+    const btn = document.getElementById('payBtn');
+    const errEl = document.getElementById('cardError');
+    btn.disabled = true;
+    btn.textContent = 'Processing...';
+
+    try {
+      // Call Netlify function to create payment intent
+      const res = await fetch(NETLIFY_FUNCTION_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: selectedPackage.cents,
+          package: selectedPackage.label,
+          customer: formData,
+        })
+      });
+
+      const { clientSecret, error: serverError } = await res.json();
+      if (serverError) throw new Error(serverError);
+
+      const { paymentIntent, error } = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: {
+          card: cardElement,
+          billing_details: {
+            name: `${formData.first} ${formData.last}`,
+            email: formData.email,
+            phone: formData.phone,
+          }
+        }
+      });
+
+      if (error) {
+        errEl.textContent = error.message;
+        btn.disabled = false;
+        btn.textContent = 'Pay Deposit & Submit →';
+        return;
+      }
+
+      // Success
+      document.getElementById('step-payment').style.display = 'none';
+      document.getElementById('step-success').style.display = 'block';
+      document.getElementById('successRef').textContent = `Reference: ${paymentIntent.id}`;
+
+    } catch (err) {
+      errEl.textContent = 'Something went wrong. Please try again or contact us directly.';
+      btn.disabled = false;
+      btn.textContent = 'Pay Deposit & Submit →';
+    }
+  }
+
+  // Intersection observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) el.target.style.opacity = '1';
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.why-item, .pkg').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
